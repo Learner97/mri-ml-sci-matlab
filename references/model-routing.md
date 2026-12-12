@@ -107,15 +107,6 @@ Guardrails:
 
 ## SHAP
 
-MATLAB does not have the same mature SHAP ecosystem as Python.
+For requested Shapley explanations, check the installed release, toolbox and [MATLAB shapley interface](https://www.mathworks.com/help/stats/shapley.html). Use the frozen fold-specific prediction function and its matching training reference. Explain only held-out observations. Verify class, output scale, feature order, baseline and reconstruction tolerance. Resolve cross-fold feature alignment before aggregation.
 
-Offer these alternatives first:
-
-- permutation importance
-- linear SVM weights
-- logistic coefficients
-- LASSO/Elastic Net coefficients
-- Random Forest predictor importance
-- feature selection frequency
-
-If SHAP is mandatory, export fold-level feature matrices, fold indices, predictions, and trained-model metadata for a Python SHAP workflow.
+A Python transfer requires an equivalent frozen prediction function and preprocessing, verified against MATLAB outputs, plus permission to change runtimes. Do not silently refit a surrogate. Coefficients, selection frequency and permutation importance are distinct alternatives, not SHAP values.

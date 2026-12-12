@@ -1,4 +1,4 @@
 interface:
-  display_name: "MRI ML SCI MATLAB"
-  short_description: "MATLAB workflows for leakage-safe MRI machine learning"
-  default_prompt: "Use this skill to build or review a MATLAB MRI machine-learning pipeline with nested CV, feature selection, permutation testing, and manuscript-ready reporting."
+  display_name: "脑影像机器学习 · MATLAB"
+  short_description: "用 MATLAB 复用或审查 MRI 预测流程，核对分组、调参与留出评估"
+  default_prompt: "请用 $mri-ml-sci-matlab 核对当前 MATLAB 预测脚本的被试匹配、内外层划分和特征筛选，先给审查意见。"

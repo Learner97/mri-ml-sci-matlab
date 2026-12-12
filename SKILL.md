@@ -1,113 +1,35 @@
 ---
 name: mri-ml-sci-matlab
-description: Generate, modify, or review MATLAB workflows for SCI/SSCI-level MRI and neuroimaging machine learning. Use for brain MRI features, ROI tables, voxel maps, fMRI metrics, structural MRI, DTI/SC matrices, FC connectomes, graph metrics, radiomics, multimodal fusion, clinical/cognitive outcomes, SVM/SVR, LASSO, Ridge, Elastic Net, Random Forest, GPR, CPM/NBS, HYDRA, MKL, nested cross-validation, permutation testing, confound control, feature selection, feature importance, leakage audit, reproducible outputs, and Chinese manuscript-ready methods/results reporting.
+description: 用 MATLAB 设计、编写、执行或审查脑影像机器学习分析。适用于 MRI 影像或 ROI、FC/SC、图论及多模态特征的分类、回归、CPM、HYDRA、MKL、SVM/SVR 和 MATLAB 工具箱流程复用，以及交叉验证、置换检验、外部验证和数据泄漏排查。单纯预处理、常规组间统计或已有结果的 Word 排版无需启动建模。
 ---
 
-# MRI ML SCI MATLAB
+# MATLAB 脑影像机器学习
 
-Build and review MATLAB machine-learning analyses for MRI/neuroimaging studies. Prioritize leakage-resistant nested cross-validation, reproducible outputs, conservative scientific interpretation, and manuscript-ready Chinese reporting.
+## 先确定工作范围
 
-## First Moves
+- 只问方案时，结合当前输入给出一个主方案，说明预测对象、分组、主指标、验证方法与计算量。代码审查按影响列出文件位置、泄漏路径、受影响的结果及最小修复。仅审查时不写回、不试跑。只要代码时不启动正式队列。
+- 优先核对本项目成功脚本、运行环境、样本清单、结果样表。沿用既定算法和数据口径。若旧流程有泄漏，指出哪些性能需重新评估，保留原结果供对照，不能把复现成功等同于有效验证。
+- 先区分预测、关联和亚型发现。定义预测单位、可用信息截止时间、标签与正类、时间窗、主模型和一个主要指标。模型和工具箱选择见 [模型选择](references/model-routing.md)。仅在需要复用本地教学代码时读 [课程索引](references/local-code-map.md)，核对实际路径，勿复制私有样本或第三方工具箱。无监督分析考察稳定性与独立复现，避免用同一数据产生的聚类标签作为独立真值。
 
-1. Identify the input type: ROI feature table, voxel/NIfTI images, FC/SC matrices, graph metrics, radiomics features, multimodal feature blocks, or clinical/cognitive variables.
-2. Identify the task: binary classification, multiclass classification, regression, connectome prediction, subtype discovery, model comparison, or reviewer-risk audit.
-3. Ask only for missing essentials: feature file paths, target/covariate tables, subject ID columns, target column, feature grouping, output directory, and whether formal SCI/SSCI analysis or a teaching demo is needed.
-4. For formal analysis, generate a modular MATLAB project rather than one long script.
-5. Inspect local course code if available at `D:\Brain\MachineLearning_MC`, but do not copy third-party toolboxes, private MRI data, or large course datasets into generated outputs unless the user explicitly asks and permissions are clear.
+## 数据与验证设计
 
-## Load References As Needed
+1. 以指定纳入表为准，保留字符串 ID、组别和前导零。纵向记录按被试与访视对齐，逐项核对重复、排除、缺失及合并损失。确认特征确由预测时点可用的数据产生。排除泄露结局的字段和未来访视。全样本组间差异筛出的 ROI 不能直接用于同一队列的验证，在训练折内重新选择或使用独立定义。
+2. 按模态核实实际提值名单、空间与图谱、标准化及平滑版本。矩阵行序以生成清单为准。无向连接只取一次非对角边，保存端点标签。单模态可用样本分别统计，直接比较模型时使用相同样本与划分，独立汇报扩大样本的分析。
+3. 实现或审查前读 [分折与推断](references/leakage-safe-workflow.md)。有独立外部集时只在开发集确定流程，锁定后一次评估。针对跨中心或未来部署的主张采用匹配的留站点或时间外验证。仅做内部验证且涉及选择或调参时，优先重复分组嵌套交叉验证。完全预设、无选择的模型可直接做合适的外层验证。
+4. 对新被试预测，内外层均保持同一被试的访视、窗口、切片及增强样本在同一侧，必要时按家系分组。检查每折独立组数、类别或事件数。时间预测遵守先后顺序。仅当明确预测已知个体的后续状态时，才允许同一人历史记录进入训练，并核查信息在预测时点确实可用。不能满足设计时说明原因，不拆散相关样本凑足折数。
+5. 每个内层训练折单独拟合插补、标准化、协变量回归、站点校正、降维、特征筛选和模型。重采样仅限训练部分。用开发数据内的验证预测确定校准、阈值及超参数。选定流程后在整个外层训练集重新拟合，再变换并预测外层测试集。外层或外部结果不得用于选择方案、显著子组或展示最优的一轮。
 
-- Read `references/local-code-map.md` when adapting patterns from the user's local `D:\Brain\MachineLearning_MC` MATLAB course folder.
-- Read `references/leakage-safe-workflow.md` before generating nested CV, feature-selection, permutation-test, confound-control, or harmonization code.
-- Read `references/model-routing.md` when choosing SVM/SVR, LASSO, Ridge, Elastic Net, Random Forest, GPR, CPM/NBS, HYDRA, MKL, or multimodal fusion.
-- Read `references/reporting-and-review.md` when writing Chinese methods/results text, figure/table legends, or reviewer-risk checks.
+## MATLAB 实现
 
-## Non-Negotiable Rules
+- 默认 `code/main_run_ml.m` 为可直接运行的脚本。按路径、参数、读取与匹配、划分、拟合、评价、绘图、保存排列。已知本地绝对路径和参数直接放开头，复杂或重复逻辑放脚本末尾的局部函数。保留已有工程入口，无需生成独立配置和一组空模块。
+- 核对指定 MATLAB 版本、工具箱和 `which -all` 解析结果。用导入选项把 ID 列设为字符串，并回查原表显示格式。先在独立单位上划分再映射到行，内层局部索引映回原始行保存。核实分类器 `ClassNames` 与 score 列，区分决策值与概率。并行时为每个重复或置换分配确定的随机流，避免嵌套开池。
+- 要求特征解释时区分系数方向、选择频率、置换重要性及 Shapley 贡献。核验当前版本接口，解释已冻结模型的留出预测，背景限于相应训练数据。
 
-Use repeated nested cross-validation for final model evaluation unless the user explicitly requests a simplified teaching demo.
+## 计算规模和结果
 
-Keep the outer loop only for unbiased generalization estimation. Use the inner loop for imputation, scaling, confound handling decisions, ComBat/harmonization choices, PCA, SMOTE/resampling, feature selection, model selection, and hyperparameter tuning.
-
-Never fit, select, tune, harmonize, reduce, rebalance, or interpret using the outer test fold. The outer test fold may only be transformed with parameters learned from the corresponding training fold and then evaluated once.
-
-Never approve code that standardizes all samples before CV, selects features before CV, residualizes covariates before CV, runs PCA/ComBat before CV, tunes on the outer test set, reports only accuracy for imbalanced data, or claims biomarkers without appropriate validation.
-
-## Default Formal Configuration
-
-Use these defaults unless the user gives different values:
-
-- `outer_k = 5`
-- `inner_k = 5`
-- `n_repeats = 20`
-- `n_permutations = 1000` for final analysis
-- `n_permutations = 100` for debugging only
-- `random_seed = 42`
-- classification primary metrics: balanced accuracy and AUC
-- regression primary metrics: Pearson r, MAE, and RMSE
-- main classifier: linear SVM
-- main regressor: Ridge regression or SVR
-- feature scaling: z-score using training-set mean and standard deviation
-- imputation: training-set median or mean
-- parallel computing: optional with serial fallback
-
-## Preferred MATLAB Project Structure
-
-For formal analyses, generate or maintain:
-
-```text
-main_run_ml.m
-config_ml.m
-load_mri_features.m
-utils_check_data.m
-utils_vectorize_connectome.m
-make_outer_inner_folds.m
-preprocess_inside_fold.m
-residualize_covariates_train_test.m
-nested_cv_classification.m
-nested_cv_regression.m
-train_and_tune_model.m
-evaluate_classification.m
-evaluate_regression.m
-permutation_test_nested_cv.m
-compute_feature_importance.m
-plot_classification_results.m
-plot_regression_results.m
-write_cn_methods_results_report.m
-```
-
-Keep module boundaries clear: data loading and subject matching in `load_mri_features.m`; all leakage-safe transforms in `preprocess_inside_fold.m`; covariate residualization in `residualize_covariates_train_test.m`; tuning in `train_and_tune_model.m`; final metrics in evaluation functions; significance testing in `permutation_test_nested_cv.m`; Chinese manuscript text in `write_cn_methods_results_report.m`.
-
-## Required Outputs
-
-For formal analyses, save at least:
-
-- `config_used.mat` and `config_used.txt`
-- `subject_order.xlsx`
-- `outer_fold_indices.xlsx`
-- `inner_cv_results.xlsx`
-- `best_params_by_fold.xlsx`
-- `y_true_y_pred_outer_cv.xlsx`
-- `performance_by_fold.xlsx`
-- `performance_summary.xlsx`
-- `permutation_results.xlsx`
-- `selected_features_by_fold.xlsx`
-- `feature_selection_frequency.xlsx`
-- `feature_importance_by_fold.xlsx`
-- `feature_importance_summary.xlsx`
-- `model_comparison_summary.xlsx`
-- `important_ROI_or_edges.xlsx`
-- `methods_text_for_paper_CN.txt`
-- `results_text_for_paper_CN.txt`
-- `interpretation_text_for_paper_CN.txt`
-- `review_risk_checklist_CN.txt`
-- `MATLAB_workspace_results.mat`
-
-For classification, also create ROC, confusion matrix, feature-importance, permutation-distribution, and model-comparison figures when applicable.
-
-For regression, also create observed-vs-predicted, residual, feature-importance, permutation-distribution, and model-comparison figures when applicable.
-
-## Scientific Wording
-
-Use conservative language. Prefer "predictive model", "cross-validated predictive performance", "candidate predictive features", and "exploratory feature-importance results". Do not call features biomarkers unless external validation, study design, and statistical evidence justify that wording.
-
-When generating Chinese reporting, write from actual output tables only. Never invent numbers. If a statistic is missing, state which output file or variable should contain it.
+- 未指定参数时，根据独立样本数和计算量考虑外层 5 折、内层 5 折、重复 20 次、种子 42。回归可从 Ridge 或 SVR、分类可从线性 SVM开始。它们是候选设置，不能覆盖原方案。正式运行前估算拟合次数，调试结果与正式结果分开。
+- 分类按设计报告平衡准确率、ROC AUC、灵敏度及特异度，不平衡时补充 PR 指标，多分类说明平均方式。回归区分 MAE、RMSE、样本外 R² 与相关。临床概率预测另核对校准及适用性。禁止只报告表现最好的指标。
+- 每次重复内核对留出覆盖。预先区分每次完整折外评价的汇总与每人多次预测平均后的集成表现。避免跨折混合尺度不可比的分数，禁止把重复数乘进样本量或用折间标准误冒充置信区间。
+- 仅在需要统计推断时设计置换，遵守可交换性并重复整个选择和验证过程。原方案常用 1000 次，按精度与计算预算确定次数。100 次调试不支撑正式结论。按独立单位估计不确定性，说明是否重拟合。
+- 正式分析保留可复核的最小结果集。记录输入版本、排除与纳入、环境和种子、内外层划分或可还原的索引、所选参数、逐条留出预测、各轮指标与汇总。长表含 ID、必要的访视、模型、重复、折、真实值、预测及分数。允许合并为一个多工作表工作簿及必要的 MAT 文件。仅对实际做过的置换、特征解释、比较或校准保存对应依据。无要求不生成空表、额外报告和全工作区转储。
+- 运行后核对分组无交叉、训练拟合索引、预测覆盖、失败折和主指标复算。报告按需读 [写作与审查](references/reporting-and-review.md)。从本次结果写作，区分内部与外部验证、预测贡献与机制。需 Word 时沿用项目样稿，可衔接 `neuroimaging-results-report`，不因写报告重跑模型。

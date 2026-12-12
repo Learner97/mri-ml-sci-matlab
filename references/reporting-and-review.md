@@ -1,8 +1,10 @@
 # Reporting And Reviewer-Risk Checks
 
+Use only items supported by the study design and actual outputs. This is an internal checklist. Never create additional analyses or boilerplate to fill a list. For repeated CV distinguish per-repeat estimates from predictions averaged within a participant. Report the actual aggregation in figures.
+
 Use this reference when writing Chinese manuscript text, figure legends, table legends, or review-risk notes.
 
-## Chinese Methods Text Must Cover
+## Chinese Methods Text
 
 - MATLAB version and required toolboxes.
 - MRI modality and feature source.
@@ -60,28 +62,28 @@ Avoid Chinese wording equivalent to these claims unless the evidence supports th
 
 Classification figures:
 
-- ROC curve: state pooled outer-test predictions and AUC.
+- ROC curve: identify the held-out observations, aggregation rule and AUC.
 - Confusion matrix: state whether values are counts or normalized percentages.
 - Feature importance: state the method and that results are fold-aggregated/exploratory.
 - Permutation distribution: state the observed metric and empirical p value.
 
 Regression figures:
 
-- Observed vs predicted: state pooled outer-test predictions.
+- Observed vs predicted: state held-out predictions and aggregation rule.
 - Residual plot: state whether residuals come from outer-test predictions.
 - Feature importance: state model and aggregation method.
 - Permutation distribution: state the observed metric and empirical p value.
 
 Tables:
 
-- Include mean, SD, and 95% CI when repeated CV is used.
+- Distinguish variability across repeats from inferential confidence intervals based on independent units.
 - Include fold/repeat count.
 - Define all metrics.
 - Clearly separate primary and secondary metrics.
 
 ## Reviewer-Risk Checklist
 
-Every generated project or review should include:
+Check applicable items during review:
 
 1. Is there any data leakage?
 2. Is final performance based on nested CV or a proper held-out/external set?
@@ -98,4 +100,4 @@ Every generated project or review should include:
 
 ## Recommended Closing Note
 
-When the evidence is cross-validation only, write a Chinese closing note that says the model shows cross-validated predictive ability in the current sample, but independent external validation is still needed before making generalization or clinical-use claims.
+Describe the actual internal results, including null results. Mention limits to generalization once, where relevant.

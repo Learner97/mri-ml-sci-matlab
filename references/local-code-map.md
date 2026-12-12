@@ -1,6 +1,6 @@
 # Local MATLAB Course Code Map
 
-Use this map when the user's machine has `D:\Brain\MachineLearning_MC`. Treat the folder as a local knowledge source, not as redistributable content. Do not upload private data, NIfTI examples, PDF course materials, or bundled third-party toolboxes unless the user explicitly requests it and licensing/privacy are clear.
+Example path only. TODO: replace with the actual course folder. Use this map when the user's machine has `D:\Analysis\CourseCode`. Treat the folder as a local knowledge source, not as redistributable content. Do not upload private data, NIfTI examples, PDF course materials, or bundled third-party toolboxes unless the user explicitly requests it and licensing/privacy are clear.
 
 ## High-Level Layout
 
@@ -33,7 +33,7 @@ Reusable ideas:
 
 Modernization needed:
 
-- Replace LOOCV-only final estimates with repeated nested CV for formal results.
+- Check whether model selection occurred outside LOOCV. Separate reproduction from a new evaluation design. For tuned models use a nested or independent test design.
 - Save fold indices, selected features, predictions, and decision scores.
 - Avoid any full-sample feature ranking before CV.
 - Prefer MATLAB built-ins such as `fitcsvm`, `fitrsvm`, `fitclinear`, and `fitrlinear` unless libsvm is specifically required.
